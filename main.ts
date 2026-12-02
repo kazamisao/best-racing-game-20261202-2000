@@ -51,6 +51,32 @@ try {
   process.exitCode = 1;
 }
 
+// ---- Switchback Salvage: hand-in summary ----
+//
+// Switchback Salvage is this repo's racing-game entry: a run down a mountain
+// switchback road, through the hairpin and over the bridge to the finish.
+// This file stages the finished game for the judge — it copies game/ and
+// screenshots/ beside it into the output directory, writes dossier.json
+// through the vendored make.fun library, then prints how much was handed in.
+
+/** Count the files staged under `dir` and sum up the hand-in: staged files plus dossier bytes. */
+function handInSummary(dir: string): string {
+  const dossierBytes = lstatSync(join(dir, 'dossier.json')).size;
+  let staged = 0;
+  const walk = (path: string): void => {
+    for (const entry of readdirSync(path, { withFileTypes: true })) {
+      const child = join(path, entry.name);
+      if (entry.isDirectory()) walk(child);
+      else if (entry.isFile()) staged++;
+    }
+  };
+  walk(join(dir, 'game'));
+  walk(join(dir, 'screenshots'));
+  return `switchback-salvage: handed in ${staged} staged files, dossier.json ${dossierBytes} bytes`;
+}
+
+if (!process.exitCode) console.log(handInSummary(out));
+
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
 /**
